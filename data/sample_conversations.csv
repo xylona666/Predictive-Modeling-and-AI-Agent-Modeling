@@ -1,0 +1,9 @@
+conversation_id,text,topic_id
+c001,"I cannot sign in to my account after resetting my password.",account_access
+c002,"The password reset worked, but I still cannot log into my account.",account_access
+c003,"I was charged twice for the same order.",billing
+c004,"There are two identical charges on my latest invoice.",billing
+c005,"How can I change the delivery address for my package?",shipping
+c006,"I need to update where my order will be delivered.",shipping
+c007,"The mobile app closes whenever I try to open my profile.",technical_issue
+c008,"My profile page crashes in the app every time I tap it.",technical_issue
