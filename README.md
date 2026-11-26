@@ -54,10 +54,16 @@ Running the visualization notebook generates `similarity_plot.png` under `result
 Python 3.10 or later is recommended. On first use, Sentence Transformers downloads a pretrained model, so an internet connection and sufficient disk space are required.
 
 ```bash
+cd ~/Predictive-Modeling-and-AI-Agent-Modeling
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
+python -m jupyterlab
 ```
+if you use VS Code
+Cmd + Shift + P → Python: Select Interpreter
+choose : ~/.venv/bin/python
+
 
 ## Usage
 
