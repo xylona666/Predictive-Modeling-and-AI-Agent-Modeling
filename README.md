@@ -1,155 +1,54 @@
-# Human Conversation Semantic Analysis
+# Conversation Semantic Analysis
 
-A Python project skeleton for dialogue-text preprocessing, semantic vector representation, similarity calculation, and result visualization.
+[![tests](https://github.com/xylona666/Predictive-Modeling-and-AI-Agent-Modeling/actions/workflows/tests.yml/badge.svg)](https://github.com/xylona666/Predictive-Modeling-and-AI-Agent-Modeling/actions/workflows/tests.yml)
 
+Embeds conversation messages with pre-trained sentence-transformer models and measures how close in meaning they are, as a base for studying how two speakers converge or drift apart during a conversation.
 
-## Research objective
+**Status:** the pipeline currently computes a static pairwise similarity matrix and topic-retrieval metrics. Tracking similarity *between speakers over time* needs speaker and turn columns in the data and is the next step.
 
-Human Conversation Semantic Dynamics:
+## Research questions (where this is heading)
+1. Does the semantic similarity between two speakers change as a conversation goes on?
+2. At which topics or stages does it change the most?
+3. Do different pre-trained embedding models lead to different conclusions?
 
-    How does semantic similarity between two individuals evolve throughout a conversation?
-    We want to observe :
-    (1) Has the semantic similarity between the two people changed?
-    (2) Which topics or conversation stages have shown obvious changes?
-    (3)Will different pre-trained models produce different analysis results?
-## Project Structure
+## Pipeline
+```
+CSV of messages ──► clean text ──► sentence embeddings ──► cosine-similarity matrix ──► Recall@k / MAP@k + plots
+  preprocessing.py                 embedding.py            similarity.py                 evaluation.py   notebooks/04
+```
+- **Embeddings** — Sentence Transformers, `paraphrase-multilingual-MiniLM-L12-v2` by default (multilingual; change `DEFAULT_MODEL_NAME` in `src/embedding.py` to compare models).
+- **Evaluation** — when messages carry a human `topic_id`, each message is used as a query and the ranking of the others is scored with Recall@k and MAP@k (self-matches excluded).
+- **Tests** — unit tests for cleaning, similarity and the ranking metrics run on every push (GitHub Actions).
 
-```text
-human-conversation-semantic-analysis/
-├── learning-notes/
-│   └── machine-learning-fundamentals/
-│       ├── 01_supervised_learning/
-│       │   ├── README.md
-│       │   ├── house_price_prediction.ipynb
-│       │   └── results/
-│       │
-│       ├── 02_gradient_descent/
-│       ├── 03_model_evaluation/
-│       └── 04_classification/
-├── README.md
-├── requirements.txt
-├── data/
-│   └── sample_conversations.csv
-├── notebooks/
-│   ├── 01_data_preprocessing.ipynb (using Pandas、Text Cleaning)
-│   ├── 02_text_embeddings.ipynb (skill:Transformer、Sentence Transformers)
-│   ├── 03_semantic_similarity.ipynb (Cosine Similarity)
-│   └── 04_visualization.ipynb  (Matplotlib、Seaborn)
-├── src/
-│   ├── __init__.py
-│   ├── preprocessing.py
-│   ├── embedding.py
-│   ├── similarity.py
-│   └── evaluation.py
-|——test/
-└── results/
-
-
+## Project layout
+```
+data/sample_conversations.csv    example input: conversation_id, text, topic_id (optional)
+src/                             reusable code (preprocessing, embedding, similarity, evaluation)
+notebooks/01–04                  step-by-step analysis, run in order
+tests/                           pytest suite
+learning-notes/                  ML fundamentals practice (supervised learning, house prices)
 ```
 
-Running the visualization notebook generates `similarity_plot.png` under `results/`.
-
-## Environment Setup
-
-Python 3.10 or later is recommended. On first use, Sentence Transformers downloads a pretrained model, so an internet connection and sufficient disk space are required.
-
+## Run it
 ```bash
-cd ~/Predictive-Modeling-and-AI-Agent-Modeling
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-python -m pip install -r requirements.txt
-python -m jupyterlab
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+jupyter lab                      # run notebooks/01 → 04
+pytest -q
 ```
-if you use VS Code
-Cmd + Shift + P → Python: Select Interpreter
-choose : ~/.venv/bin/python
-
-
-## Usage
-
-Start Jupyter from the project root:
-
-```bash
-jupyter lab
-```
-
-Run the numbered notebooks in `notebooks/` in order from `01` to `04`. The `topic_id` column in the example data is a reference label for evaluating retrieval quality. For real-world data, the dataset can use only the `conversation_id,text` columns and may include `topic_id` when human annotations are available.
-
-The project uses the multilingual Sentence Transformers model `paraphrase-multilingual-MiniLM-L12-v2` by default. You can replace it by changing `DEFAULT_MODEL_NAME` in `src/embedding.py`.
-
-## Python API Example
+The first run downloads the embedding model, so it needs internet access.
 
 ```python
-from src.embedding import embed_texts
 from src.preprocessing import load_conversations
-from src.similarity import cosine_similarity_matrix
-
-conversations = load_conversations("data/sample_conversations.csv")
-embeddings = embed_texts(conversations["text"].tolist())
-similarities = cosine_similarity_matrix(embeddings)
-```
-
----
-
-# Human Conversation Semantic Analysis
-
-一个用于对话文本预处理、语义向量表示、相似度计算和结果可视化的 Python 项目骨架
-A Python project skeleton for preprocessing dialogue text, semantic vector representation, similarity calculation, and result visualization
-
-## 项目结构 Structure
-
-```text
-human-conversation-semantic-analysis/
-├── README.md
-├── requirements.txt
-├── data/
-│   └── sample_conversations.csv
-├── notebooks/
-│   ├── 01_data_preprocessing.ipynb
-│   ├── 02_text_embeddings.ipynb
-│   ├── 03_semantic_similarity.ipynb
-│   └── 04_visualization.ipynb
-├── src/
-│   ├── __init__.py
-│   ├── preprocessing.py
-│   ├── embedding.py
-│   ├── similarity.py
-│   └── evaluation.py
-└── results/
-```
-
-运行可视化 Notebook 后，会在 `results/` 下生成 `similarity_plot.png`。
-
-## 环境安装
-
-建议使用 Python 3.10 或更高版本。首次使用时，Sentence Transformers 会下载预训练模型，需联网并预留磁盘空间。
-
-```bash
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-python -m pip install -r requirements.txt
-```
-
-## 使用顺序
-
-从项目根目录启动 Jupyter：
-
-```bash
-jupyter lab
-```
-
-依次运行 `notebooks/` 中编号为 `01` 至 `04` 的 Notebook。示例数据中的 `topic_id` 是用于检查检索质量的参考标签；真实数据可沿用 `conversation_id,text` 两列，并在有人工标注时提供 `topic_id`。
-
-默认使用多语言 Sentence Transformers 模型 `paraphrase-multilingual-MiniLM-L12-v2`。可以在 `src/embedding.py` 的 `DEFAULT_MODEL_NAME` 中更换模型。
-
-## Python API 示例
-
-```python
 from src.embedding import embed_texts
-from src.preprocessing import load_conversations
 from src.similarity import cosine_similarity_matrix
+from src.evaluation import ranking_metrics
 
-conversations = load_conversations("data/sample_conversations.csv")
-embeddings = embed_texts(conversations["text"].tolist())
-similarities = cosine_similarity_matrix(embeddings)
+df = load_conversations("data/sample_conversations.csv")
+sims = cosine_similarity_matrix(embed_texts(df["text"].tolist()))
+if "topic_id" in df:  # labels are optional; metrics need them
+    print(ranking_metrics(sims, df["topic_id"].tolist(), k=3))
 ```
+
+## Tech stack
+Python · pandas · NumPy · Sentence Transformers / PyTorch · scikit-learn · Matplotlib / Seaborn · pytest · GitHub Actions
