@@ -2,9 +2,11 @@
 
 [![tests](https://github.com/xylona666/Predictive-Modeling-and-AI-Agent-Modeling/actions/workflows/tests.yml/badge.svg)](https://github.com/xylona666/Predictive-Modeling-and-AI-Agent-Modeling/actions/workflows/tests.yml)
 
-Measures how close in meaning two people's messages are, and how that changes over the course of a conversation, using sentence embeddings.
+Embeds conversation messages with pre-trained sentence-transformer models and measures how close in meaning they are, as a base for studying how two speakers converge or drift apart during a conversation.
 
-## Research questions
+**Status:** the pipeline currently computes a static pairwise similarity matrix and topic-retrieval metrics. Tracking similarity *between speakers over time* needs speaker and turn columns in the data and is the next step.
+
+## Research questions (where this is heading)
 1. Does the semantic similarity between two speakers change as a conversation goes on?
 2. At which topics or stages does it change the most?
 3. Do different pre-trained embedding models lead to different conclusions?
@@ -30,9 +32,9 @@ learning-notes/                  ML fundamentals practice (supervised learning, 
 ## Run it
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
 jupyter lab                      # run notebooks/01 → 04
-pytest -q                        # needs only requirements-dev.txt
+pytest -q
 ```
 The first run downloads the embedding model, so it needs internet access.
 
@@ -44,7 +46,8 @@ from src.evaluation import ranking_metrics
 
 df = load_conversations("data/sample_conversations.csv")
 sims = cosine_similarity_matrix(embed_texts(df["text"].tolist()))
-print(ranking_metrics(sims, df["topic_id"].tolist(), k=3))
+if "topic_id" in df:  # labels are optional; metrics need them
+    print(ranking_metrics(sims, df["topic_id"].tolist(), k=3))
 ```
 
 ## Tech stack
